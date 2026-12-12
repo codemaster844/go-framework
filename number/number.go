@@ -42,8 +42,8 @@ func Format[N Number](n N, decimals ...int) string {
 	if len(decimals) > 0 {
 		places = decimals[0]
 	}
-	if reflect.ValueOf(n).CanFloat() {
-		return grouped(strconv.FormatFloat(round(float64(n), places), 'f', places, 64))
+	if v := reflect.ValueOf(n); v.CanFloat() {
+		return grouped(formatFloat(v.Float(), v.Type().Bits(), places))
 	}
 	sign, magnitude := signMagnitude(n)
 	var tail string
@@ -64,6 +64,18 @@ func Format[N Number](n N, decimals ...int) string {
 	}
 
 	return sign + grouped(strconv.FormatUint(magnitude, 10)+tail)
+}
+
+// formatFloat rounds the shortest decimal that reads back as f, so 1.005 rounds
+// to 1.01 as written rather than as the binary value just below it.
+func formatFloat(f float64, bits, places int) string {
+	if places >= 0 {
+		if d, err := numeric.Parse(strconv.FormatFloat(f, 'f', -1, bits)); err == nil {
+			return d.Round(places).String()
+		}
+	}
+
+	return strconv.FormatFloat(round(f, places), 'f', places, 64)
 }
 
 func signMagnitude[N Number](integer N) (string, uint64) {
