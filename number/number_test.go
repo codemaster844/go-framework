@@ -21,6 +21,8 @@ func TestNumbers(t *testing.T) {
 		{"Format rounds to tens beyond uint64", number.Format(^uint64(0), -1), "18,446,744,073,709,551,620"},
 		{"Format rounds the decimal a float is written as", number.Format(1.005, 2), "1.01"},
 		{"Format rounds the decimal a float32 is written as", number.Format(float32(1.15), 1), "1.2"},
+		{"Format rounds floats to negative places", number.Format(50000.0, -5), "100,000"},
+		{"Format rounds floats past their digits to zero", number.Format(1234.5, -400), "0"},
 		{"Format drops the sign of what rounds to zero", number.Format(-0.004, 2), "0.00"},
 		{"Currency drops the sign of what rounds to zero", number.Currency(-0.004, "USD"), "$0.00"},
 		{"Currency with a sign", number.Currency(1999.5, "USD"), "$1,999.50"},

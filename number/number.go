@@ -69,13 +69,19 @@ func Format[N Number](n N, decimals ...int) string {
 // formatFloat rounds the shortest decimal that reads back as f, so 1.005 rounds
 // to 1.01 as written rather than as the binary value just below it.
 func formatFloat(f float64, bits, places int) string {
-	if places >= 0 {
-		if d, err := numeric.Parse(strconv.FormatFloat(f, 'f', -1, bits)); err == nil {
-			return d.Round(places).String()
-		}
+	d, err := numeric.Parse(strconv.FormatFloat(f, 'f', -1, bits))
+	if err != nil {
+		return strconv.FormatFloat(f, 'f', places, 64)
 	}
+	if places >= 0 {
+		return d.Round(places).String()
+	}
+	if places <= -309 {
+		return "0"
+	}
+	step := numeric.MustParse("1e" + strconv.Itoa(-places))
 
-	return strconv.FormatFloat(round(f, places), 'f', places, 64)
+	return d.Div(step, 0).Mul(step).String()
 }
 
 func signMagnitude[N Number](integer N) (string, uint64) {
